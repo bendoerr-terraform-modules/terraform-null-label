@@ -1,13 +1,14 @@
-package test
+package test_test
 
 import (
 	"context"
 	"fmt"
+	"reflect"
+	"testing"
+
 	"github.com/gruntwork-io/terratest/modules/terraform"
 	test_structure "github.com/gruntwork-io/terratest/modules/test-structure"
 	"github.com/kr/pretty"
-	"reflect"
-	"testing"
 )
 
 func TestExamplesComplete(t *testing.T) {
@@ -26,8 +27,10 @@ func TestExamplesComplete(t *testing.T) {
 		VarFiles:     []string{"complete.tfvars"},
 	}
 
-	// At the end of the test, run `terraform destroy` to clean up any resources that were created
-	defer terraform.DestroyContext(t, ctx, terraformOptions)
+	// At the end of the test, run `terraform destroy` to clean up any resources that were created.
+	// t.Cleanup, not defer: the subtests below run in parallel, so they finish after this function
+	// returns, and a deferred destroy would run before them.
+	t.Cleanup(func() { terraform.DestroyContext(t, ctx, terraformOptions) })
 
 	// This will run `terraform init` and `terraform apply` and fail the test if there are any errors
 	terraform.InitAndApplyContext(t, ctx, terraformOptions)
@@ -40,14 +43,14 @@ func TestExamplesComplete(t *testing.T) {
 	}
 
 	// Type for running tests
-	id_tests := []struct {
+	idTests := []struct {
 		outputVar string
-		labelId   string
+		labelID   string
 		tags      map[string]string
 	}{
 		{
 			outputVar: "label",
-			labelId:   "ex-env-example-thing-attr1",
+			labelID:   "ex-env-example-thing-attr1",
 			tags: map[string]string{
 				"Attributes":  "attr1",
 				"Environment": "env",
@@ -64,7 +67,7 @@ func TestExamplesComplete(t *testing.T) {
 		},
 		{
 			outputVar: "label_with_proj",
-			labelId:   "ex-env-test-thing-attr1",
+			labelID:   "ex-env-test-thing-attr1",
 			tags: map[string]string{
 				"Attributes":  "attr1",
 				"Environment": "env",
@@ -81,11 +84,13 @@ func TestExamplesComplete(t *testing.T) {
 		},
 	}
 
-	for _, tc := range id_tests {
+	for _, tc := range idTests {
 		t.Run(tc.outputVar, func(tt *testing.T) {
-			outputId := terraform.OutputContext(tt, ctx, terraformOptions, tc.outputVar+"_id")
-			if !reflect.DeepEqual(tc.labelId, outputId) {
-				tt.Fatal(makediff(tc.labelId, outputId))
+			tt.Parallel()
+
+			outputID := terraform.OutputContext(tt, ctx, terraformOptions, tc.outputVar+"_id")
+			if !reflect.DeepEqual(tc.labelID, outputID) {
+				tt.Fatal(makediff(tc.labelID, outputID))
 			}
 			outputTags := terraform.OutputMapContext(tt, ctx, terraformOptions, tc.outputVar+"_tags")
 			if !reflect.DeepEqual(tc.tags, outputTags) {
@@ -93,7 +98,6 @@ func TestExamplesComplete(t *testing.T) {
 			}
 		})
 	}
-
 }
 
 func makediff(want, got interface{}) string {
