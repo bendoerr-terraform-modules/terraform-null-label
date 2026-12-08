@@ -85,18 +85,30 @@ func TestExamplesComplete(t *testing.T) {
 	}
 
 	for _, tc := range idTests {
-		t.Run(tc.outputVar, func(tt *testing.T) {
-			tt.Parallel()
+		t.Run(tc.outputVar, checkLabel(ctx, terraformOptions, tc.outputVar, tc.labelID, tc.tags))
+	}
+}
 
-			outputID := terraform.OutputContext(tt, ctx, terraformOptions, tc.outputVar+"_id")
-			if !reflect.DeepEqual(tc.labelID, outputID) {
-				tt.Fatal(makediff(tc.labelID, outputID))
-			}
-			outputTags := terraform.OutputMapContext(tt, ctx, terraformOptions, tc.outputVar+"_tags")
-			if !reflect.DeepEqual(tc.tags, outputTags) {
-				tt.Fatal(makediff(tc.tags, outputTags))
-			}
-		})
+// checkLabel builds the subtest for one label output. The closure captures this
+// function's parameters, not the range variable, which DeepSource's loop-closure
+// check (VET-V0010) reports in parallel subtests even on Go 1.22+.
+func checkLabel(
+	ctx context.Context,
+	opts *terraform.Options,
+	outputVar, wantID string,
+	wantTags map[string]string,
+) func(*testing.T) {
+	return func(tt *testing.T) {
+		tt.Parallel()
+
+		outputID := terraform.OutputContext(tt, ctx, opts, outputVar+"_id")
+		if !reflect.DeepEqual(wantID, outputID) {
+			tt.Fatal(makediff(wantID, outputID))
+		}
+		outputTags := terraform.OutputMapContext(tt, ctx, opts, outputVar+"_tags")
+		if !reflect.DeepEqual(wantTags, outputTags) {
+			tt.Fatal(makediff(wantTags, outputTags))
+		}
 	}
 }
 
