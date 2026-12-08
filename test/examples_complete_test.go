@@ -20,7 +20,7 @@ func TestExamplesComplete(t *testing.T) {
 	terraformOptions := &terraform.Options{
 		// The path to where our Terraform code is located
 		TerraformDir: tempTestFolder,
-		Upgrade:      true,
+		Upgrade:      false,
 		VarFiles:     []string{"complete.tfvars"},
 	}
 
