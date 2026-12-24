@@ -6,7 +6,7 @@ name: Lint
 
 on:
   push:
-    branches: [main]
+    branches: [main, ombb/push-lint-gate]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: bendoerr-terraform-modules/workflows/.github/workflows/lint.yml@6dc90e3b2c08d02acd08571fb5dbf7d9e78a38d4 # v1.3.4
+    uses: bendoerr-terraform-modules/workflows/.github/workflows/lint.yml@a499e240f50e5e9e1acc2446586dcfbb025dfb11 # ombb/push-lint
     with:
       tflint_version: ""
       markdownlint_flags: ""
