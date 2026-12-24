@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: bendoerr-terraform-modules/workflows/.github/workflows/lint.yml@a499e240f50e5e9e1acc2446586dcfbb025dfb11 # ombb/push-lint
+    uses: bendoerr-terraform-modules/workflows/.github/workflows/lint.yml@bf94b4b470aad340661e2dd695d2f618d485b2e9 # ombb/push-lint
     with:
       tflint_version: ""
       markdownlint_flags: ""
