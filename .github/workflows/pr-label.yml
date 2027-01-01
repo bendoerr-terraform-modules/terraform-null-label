@@ -17,4 +17,4 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: bendoerr-terraform-modules/workflows/.github/workflows/pr-label.yml@26d7c7659125f3f91e99649d0360c42992ab797d # v1.4.0
+    uses: bendoerr-terraform-modules/workflows/.github/workflows/pr-label.yml@bc561aef844afb95432b3a8e223e8349029becb2 # v1.4.1
